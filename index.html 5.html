@@ -1,0 +1,513 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>MediFlow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Cairo:wght@600;700&display=swap">
+<style>
+/* Layout: sticky brand bar, stats strip, then a two-column workspace: patient journey wizard on the left, department waiting areas on the right. Deep navy with neon cyan and purple, single theme by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #04142C;
+  --panel: #071F44;
+  --panel-2: #05183A;
+  --line: #14507E;
+  --ink: #FFFFFF;
+  --muted: #BEDCF5;
+  --accent: #00DAF5;
+  --lime: #00DAF5;
+  --cyan: #A57BFF;
+  --l1: #FF5A4D; --l2: #FF9238; --l3: #F2C230; --l4: #4CC983; --l5: #62A8E8;
+  --f-head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --f-body: 'Barlow', system-ui, Arial, sans-serif;
+  --f-ar: 'Cairo', 'Barlow', Arial, sans-serif;
+}
+html { background: #04142C; }
+* { box-sizing: border-box; }
+body { background: linear-gradient(170deg, #0A2F66 0%, #04142C 60%) fixed; color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.45;
+  padding-block: 0 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-top: 28px; padding-bottom: 16px; border-bottom: 3px solid var(--accent); }
+.brand h1 { font-family: var(--f-head); font-size: clamp(44px, 7vw, 72px); line-height: .95; text-transform: uppercase; color: var(--lime); letter-spacing: .01em; }
+.brand p { color: var(--muted); font-size: 17px; margin-top: 6px; }
+.ar { font-family: var(--f-ar); direction: rtl; color: var(--cyan); font-weight: 600; font-size: 20px; }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { background: var(--accent); color: #04142C; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn.sm { padding: 7px 12px; font-size: 14px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn:hover:not(:disabled) { filter: brightness(1.1); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.stat b { display: block; font-family: var(--f-head); font-size: 40px; line-height: 1; color: var(--lime); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 14px; }
+
+.main { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+.card { background: var(--panel); box-shadow: 0 0 22px #00daf51f; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card h2 { font-family: var(--f-head); font-size: 32px; text-transform: uppercase; color: var(--lime); line-height: 1; }
+.hint { color: var(--muted); font-size: 14px; }
+
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.stp { flex: 1 1 70px; min-width: 0; text-align: center; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); padding: 8px 4px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
+.stp i { display: block; font-style: normal; font-family: var(--f-head); font-size: 22px; color: var(--muted); }
+.stp.on { background: var(--accent); color: #04142C; border-color: var(--accent); }
+.stp.on i { color: #04142C; }
+.stp.done { color: var(--accent); border-color: var(--accent); }
+.stp.done i { color: var(--accent); }
+
+.depts-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dp { text-align: left; background: var(--panel-2); color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
+.dp b { font-size: 15px; font-weight: 600; }
+.dp small { color: var(--muted); font-size: 12px; }
+.dp:hover { border-color: var(--accent); }
+.dp[aria-pressed="true"] { border-color: var(--accent); background: #0B3A66; }
+
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); font-weight: 500; }
+input[type=text], input[type=number], select { background: var(--panel-2); color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 16px; width: 100%; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; background: var(--panel-2); color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 9px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #04142C; border-color: var(--accent); font-weight: 600; }
+.err { color: var(--l1); font-size: 14px; min-height: 1.2em; }
+
+.result { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border-left: 10px solid var(--c, var(--accent)); }
+.result .big { font-family: var(--f-head); font-size: 34px; text-transform: uppercase; color: var(--c); line-height: 1; }
+.why { color: var(--muted); font-size: 14px; }
+
+.depts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.dept { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dept header { padding: 0; border: 0; display: block; }
+.dept h3 { font-family: var(--f-head); font-size: 26px; text-transform: uppercase; line-height: 1.05; }
+.dept .doc { color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.badge.free { background: #0B3A66; color: var(--accent); }
+.badge.busy { background: #4A2B12; color: var(--l2); }
+.now { background: var(--panel-2); border-radius: 10px; padding: 8px 12px; font-size: 14px; border-left: 6px solid var(--c, var(--line)); }
+.q { display: flex; flex-direction: column; gap: 6px; }
+.p { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; background: var(--panel-2); border-radius: 10px; padding: 8px 10px; border-left: 6px solid var(--c); }
+.p .n { font-family: var(--f-head); font-size: 22px; color: var(--muted); }
+.p .nm { font-weight: 600; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.p .meta { color: var(--muted); font-size: 12px; }
+.p .lv { font-size: 12px; font-weight: 600; color: var(--c); text-align: right; white-space: nowrap; }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+.heapline { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.c1 { --c: var(--l1); } .c2 { --c: var(--l2); } .c3 { --c: var(--l3); } .c4 { --c: var(--l4); } .c5 { --c: var(--l5); }
+
+.bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 900px) { .bottom { grid-template-columns: minmax(0, 1fr); } }
+.log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.log div { color: var(--muted); }
+.log b { color: var(--ink); font-weight: 600; }
+.journey { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.jn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+.jn.on { background: var(--accent); color: #04142C; border-color: var(--accent); font-weight: 600; }
+.jn.past { color: var(--accent); border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .p, .result { animation: in .35s ease-out both; } @keyframes in { from { opacity: 0; transform: translateY(8px); } } }
+
+/* hospital map and department banners */
+.mapcard { gap: 10px; }
+.mapscroll { overflow-x: auto; border-radius: 12px; }
+.mapscroll svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.room { cursor: pointer; }
+.room:hover .rbox { filter: brightness(1.25); }
+.room.flash .rbox { animation: flash 1.2s ease-out 2; }
+@keyframes flash { 50% { stroke: var(--lime); stroke-width: 5; filter: brightness(1.6); } }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.ban { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; color: hsl(var(--h) 85% 72%); background: linear-gradient(120deg, hsl(var(--h) 55% 20%), hsl(var(--h) 45% 11%)); border: 1px solid hsl(var(--h) 50% 30%); }
+.ban h3 { color: var(--ink); }
+.ban .doc { color: hsl(var(--h) 25% 78%); }
+.ban svg { flex: none; }
+@media (prefers-reduced-motion: reduce) { .room.flash .rbox { animation: none; } }
+.docline { display: flex; align-items: center; gap: 10px; }
+.av { width: 42px; height: 42px; border-radius: 50%; background: #0B3A66; color: var(--accent); display: grid; place-items: center; flex: none; }
+.prog { height: 6px; background: var(--panel-2); border-radius: 3px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.chat { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px 2px; }
+.bub { padding: 9px 13px; border-radius: 14px; max-width: 88%; font-size: 15px; line-height: 1.35; }
+.bub.doc { background: #0B3A66; align-self: flex-start; border-bottom-left-radius: 4px; }
+.bub.doc.now { background: #12508A; font-weight: 600; }
+.bub.pt { background: var(--accent); color: #04142C; align-self: flex-end; border-bottom-right-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; }
+.plan { background: var(--panel-2); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>MediFlow</h1>
+      <p>Smart Hospital Patient Flow System</p>
+    </div>
+    <div class="tools">
+      <button class="btn ghost" id="reset">Clear everything</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Hospital overview" id="stats"></section>
+
+  <section class="card mapcard" aria-label="Hospital map">
+    <h2>Hospital map</h2>
+    <div class="hint">Live view of the building. Each dot is a waiting patient, colored by level. Tap a room to open its waiting area.</div>
+    <div class="mapscroll"><div id="map"></div></div>
+    <div class="legend"><span><i style="background:var(--l1)"></i>Level 1</span><span><i style="background:var(--l2)"></i>Level 2</span><span><i style="background:var(--l3)"></i>Level 3</span><span><i style="background:var(--l4)"></i>Level 4</span><span><i style="background:var(--l5)"></i>Level 5</span><span><i style="background:none;border:2px solid #fff"></i>With the doctor</span></div>
+  </section>
+
+  <div class="main">
+    <section class="card" aria-label="New patient journey">
+      <h2>New patient</h2>
+      <div class="steps" id="steps"></div>
+      <div id="wiz"></div>
+    </section>
+    <section class="depts" id="depts" aria-label="Departments"></section>
+  </div>
+
+  <div class="bottom">
+    <section class="card">
+      <h2>Track a patient</h2>
+      <div class="row"><input type="text" id="find" placeholder="Name or ID" aria-label="Search by name or ID" style="flex:1;min-width:0"><button class="btn" id="findBtn">Track</button></div>
+      <div id="found" class="hint">Type a name or a number to see where the patient is in the hospital.</div>
+    </section>
+    <section class="card">
+      <h2>Activity</h2>
+      <div class="log" id="log"><div>Nothing yet. Register the first patient.</div></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var D = [
+    { n: 'Emergency Medicine', d: 'Dr. Ahmed Nabil', r: 'Ground Floor, Room E1', s: 'Emergency', ar: 'Emergency Medicine', dr: 'Dr. Ahmed Nabil', rr: 'Ground Floor, Room E1', en: 'Emergency Medicine' },
+    { n: 'Cardiology', d: 'Dr. Hoda Samir', r: '1st Floor, Room C2', s: 'Cardiology', ar: 'Cardiology', dr: 'Dr. Hoda Samir', rr: '1st Floor, Room C2', en: 'Cardiology' },
+    { n: 'Eye Surgery', d: 'Dr. Tarek Fawzy', r: '2nd Floor, Room O3', s: 'Eye Surgery', ar: 'Eye Surgery', dr: 'Dr. Tarek Fawzy', rr: '2nd Floor, Room O3', en: 'Eye Surgery' },
+    { n: 'Orthopedics', d: 'Dr. Sherif Anwar', r: '1st Floor, Room B4', s: 'Orthopedics', ar: 'Orthopedics', dr: 'Dr. Sherif Anwar', rr: '1st Floor, Room B4', en: 'Orthopedics' },
+    { n: 'Neurology', d: 'Dr. Mariam Adel', r: '3rd Floor, Room N5', s: 'Neurology', ar: 'Neurology', dr: 'Dr. Mariam Adel', rr: '3rd Floor, Room N5', en: 'Neurology' },
+    { n: 'Pediatrics', d: 'Dr. Laila Hassan', r: 'Ground Floor, Room P6', s: 'Pediatrics', ar: 'Pediatrics', dr: 'Dr. Laila Hassan', rr: 'Ground Floor, Room P6', en: 'Pediatrics' },
+    { n: 'ENT', d: 'Dr. Khaled Mostafa', r: '2nd Floor, Room T7', s: 'ENT', ar: 'ENT', dr: 'Dr. Khaled Mostafa', rr: '2nd Floor, Room T7', en: 'ENT' },
+    { n: 'Dentistry', d: 'Dr. Nour Elsayed', r: 'Ground Floor, Room D8', s: 'Dentistry', ar: 'Dentistry', dr: 'Dr. Nour Elsayed', rr: 'Ground Floor, Room D8', en: 'Dentistry' }
+  ];
+  var LN = ['', 'Critical', 'Emergent', 'Urgent', 'Less urgent', 'Non-urgent'];
+  var TT = [0, 40, 30, 20, 10, 5];
+  var S = null;
+  function fresh() {
+    return { rec: [null], q: D.map(function () { return []; }), cur: D.map(function () { return 0; }), seat: D.map(function () { return 0; }), clock: 0, log: [], flash: -1 };
+  }
+  S = fresh();
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+
+  var ICON = [
+    '<path d="M26 8h12v18h18v12H38v18H26V38H8V26h18z"/>',
+    '<path d="M32 55C10 40 5 24 16 14c7-5 14-1 16 6 2-7 9-11 16-6 11 10 6 26-16 41z"/><path d="M14 34h10l4-8 6 14 4-6h12" />',
+    '<path d="M4 32Q32 8 60 32Q32 56 4 32z"/><circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="4" fill="currentColor"/>',
+    '<path d="M21 43L43 21" stroke-width="9"/><circle cx="15" cy="39" r="6"/><circle cx="25" cy="49" r="6"/><circle cx="39" cy="15" r="6"/><circle cx="49" cy="25" r="6"/>',
+    '<path d="M32 10c-8-6-20 0-18 10-6 4-4 14 2 16-2 9 8 15 16 10 8 5 18-1 16-10 6-2 8-12 2-16 2-10-10-16-18-10z"/><path d="M32 12v42M22 26c4 0 6 2 10 2M42 38c-4 0-6-2-10-2"/>',
+    '<circle cx="32" cy="35" r="19"/><circle cx="16" cy="19" r="7"/><circle cx="48" cy="19" r="7"/><circle cx="25" cy="31" r="2.5" fill="currentColor"/><circle cx="39" cy="31" r="2.5" fill="currentColor"/><path d="M23 42q9 9 18 0"/>',
+    '<path d="M22 40c0-14 4-28 16-28 10 0 16 8 14 18-2 9-10 9-10 18 0 6-8 8-11 2"/><path d="M32 24c0-5 8-5 8 1 0 5-6 5-6 11"/>',
+    '<path d="M18 14c6-4 11 0 14 0s8-4 14 0c7 6 2 18 0 26-1 9-4 16-8 16-4 0-3-13-6-13s-2 13-6 13c-4 0-7-7-8-16-2-8-6-20 0-26z"/>'
+  ];
+  var HUE = [4, 345, 190, 35, 270, 150, 210, 170];
+  function iconSvg(i, size) { return '<svg viewBox="0 0 64 64" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[i] + '</svg>'; }
+  var LCOL = ['', 'var(--l1)', 'var(--l2)', 'var(--l3)', 'var(--l4)', 'var(--l5)'];
+  /* floors from top to bottom; -1 is the reception desk */
+  var FLOORS = [['3rd', [4]], ['2nd', [2, 6]], ['1st', [1, 3]], ['G', [-1, 0, 5, 7]]];
+  function renderMap() {
+    var W = 900, FH = 106, X0 = 70, TOP = 34, g = '';
+    g += '<rect x="' + (X0 - 6) + '" y="' + (TOP - 14) + '" width="' + (W - X0 - 4) + '" height="' + (FH * 4 + 18) + '" rx="10" fill="var(--panel-2)" stroke="var(--line)" stroke-width="2"/>';
+    g += '<rect x="' + (X0 - 6) + '" y="' + (TOP - 14) + '" width="' + (W - X0 - 4) + '" height="10" rx="5" fill="var(--accent)" opacity=".5"/>';
+    FLOORS.forEach(function (fl, k) {
+      var y = TOP + k * FH, n = fl[1].length, slot = (W - X0 - 16) / n;
+      g += '<text x="30" y="' + (y + 56) + '" fill="var(--muted)" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="26" text-anchor="middle">' + fl[0] + '</text>';
+      if (k) g += '<line x1="' + (X0 - 6) + '" x2="' + (W - 10) + '" y1="' + (y - 7) + '" y2="' + (y - 7) + '" stroke="var(--line)" stroke-width="2"/>';
+      fl[1].forEach(function (di, j) {
+        var x = X0 + 4 + j * slot, w = slot - 10, h = FH - 18, ry = y;
+        if (di < 0) {
+          g += '<g><rect x="' + x + '" y="' + ry + '" width="' + w + '" height="' + h + '" rx="10" fill="#05183A" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5"/>' +
+            '<g transform="translate(' + (x + 14) + ',' + (ry + 14) + ')" color="var(--accent)">' + '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="20" r="9"/><path d="M12 54c0-12 9-20 20-20s20 8 20 20"/></svg></g>' +
+            '<text x="' + (x + 12) + '" y="' + (ry + 66) + '" fill="var(--ink)" font-family="Barlow,system-ui,sans-serif" font-weight="600" font-size="15">Reception</text>' +
+            '<text x="' + (x + 12) + '" y="' + (ry + 82) + '" fill="var(--muted)" font-family="Barlow,system-ui,sans-serif" font-size="11">Main entrance</text></g>';
+          return;
+        }
+        var d = D[di], q = sorted(S.q[di]), cur = S.cur[di], hue = HUE[di];
+        var wide = w > 300;
+        g += '<g class="room' + (S.flash === di ? ' flash' : '') + '" data-room="' + di + '" tabindex="0" role="button" aria-label="' + d.n + ', ' + q.length + ' waiting">' +
+          '<rect class="rbox" x="' + x + '" y="' + ry + '" width="' + w + '" height="' + h + '" rx="10" fill="hsl(' + hue + ' 50% 15%)" stroke="' + (cur ? 'var(--l2)' : 'hsl(' + hue + ' 60% 45%)') + '" stroke-width="2.5"/>' +
+          '<g transform="translate(' + (x + 12) + ',' + (ry + 12) + ')" color="hsl(' + hue + ' 85% 72%)">' + iconSvg(di, 42).replace('<svg ', '<svg ') + '</g>' +
+          '<text x="' + (x + 64) + '" y="' + (ry + 30) + '" fill="var(--ink)" font-family="Barlow,system-ui,sans-serif" font-weight="600" font-size="' + (wide ? 18 : (w < 260 ? 13 : 15)) + '">' + (w < 260 ? (d.s || d.n) : d.n) + '</text>' +
+          '<text x="' + (x + 64) + '" y="' + (ry + 47) + '" fill="var(--muted)" font-family="Barlow,system-ui,sans-serif" font-size="12">' + d.d + (w < 260 ? '' : ' · ' + d.r.split(' ').pop()) + '</text>' +
+          '<text x="' + (x + 12) + '" y="' + (ry + h - 12) + '" fill="' + (cur ? 'var(--l2)' : 'var(--accent)') + '" font-family="Barlow,system-ui,sans-serif" font-weight="600" font-size="12">' + (cur ? 'Doctor busy' : 'Doctor free') + '</text>';
+        var maxDots = Math.floor((w - 150) / 14), dx = x + w - 14;
+        g += '<circle cx="' + (x + w - 18) + '" cy="' + (ry + 20) + '" r="13" fill="' + (q.length ? 'var(--accent)' : 'var(--panel)') + '"/><text x="' + (x + w - 18) + '" y="' + (ry + 25) + '" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="17" fill="' + (q.length ? '#04142C' : 'var(--muted)') + '">' + q.length + '</text>';
+        if (cur) g += '<circle cx="' + (x + 108) + '" cy="' + (ry + h - 17) + '" r="6" fill="' + LCOL[S.rec[cur].level] + '" stroke="#fff" stroke-width="2"/>';
+        q.slice(0, maxDots).forEach(function (id, m) { g += '<circle cx="' + (x + w - 14 - m * 14 - 4) + '" cy="' + (ry + h - 17) + '" r="5.5" fill="' + LCOL[S.rec[id].level] + '"/>'; });
+        if (q.length > maxDots) g += '<text x="' + (x + w - 14 - maxDots * 14 - 2) + '" y="' + (ry + h - 13) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Barlow,system-ui,sans-serif">+' + (q.length - maxDots) + '</text>';
+        g += '</g>';
+      });
+    });
+    $('map').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (TOP + FH * 4 + 6) + '" role="img" aria-label="Hospital floor plan">' + g + '</svg>';
+    S.flash = -1;
+  }
+  $('map').addEventListener('click', function (e) { var r = e.target.closest('[data-room]'); if (!r) return; var el = $('dept-' + r.dataset.room); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  $('map').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var r = e.target.closest('[data-room]'); if (r) { var el = $('dept-' + r.dataset.room); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } });
+
+  /* ---- heap (same algorithm as the C version) ---- */
+  function before(a, b) { var x = S.rec[a], y = S.rec[b]; return x.level !== y.level ? x.level < y.level : x.id < y.id; }
+  function siftUp(h, i) { while (i > 0) { var p = (i - 1) >> 1; if (before(h[i], h[p])) { var t = h[i]; h[i] = h[p]; h[p] = t; i = p; } else break; } }
+  function siftDown(h, i) {
+    for (;;) {
+      var l = 2 * i + 1, r = 2 * i + 2, b = i;
+      if (l < h.length && before(h[l], h[b])) b = l;
+      if (r < h.length && before(h[r], h[b])) b = r;
+      if (b === i) break;
+      var t = h[i]; h[i] = h[b]; h[b] = t; i = b;
+    }
+  }
+  function push(h, id) { h.push(id); siftUp(h, h.length - 1); }
+  function popTop(h) { var top = h[0], last = h.pop(); if (h.length) { h[0] = last; siftDown(h, 0); } return top; }
+  function sorted(h) { var c = h.slice(), out = []; while (c.length) out.push(popTop(c)); return out; }
+
+  /* ---- the triage doctor interviews the patient ---- */
+  /* option: [label, points, flag, impression, treatment]; flag crit = Level 1, red = Level 2 or worse, orange = Level 3 or worse */
+  var SPEC = [
+    [['What happened?', [['Road accident or fall', 4, 'orange', 'Possible injury from trauma', 'Full trauma check, imaging, wound care'], ['Burn', 4, 'orange', 'Burn injury', 'Cool the burn, dress it, pain relief'], ['Poisoning or overdose', 7, 'red', 'Possible poisoning', 'Stabilise, identify the substance, antidote or activated charcoal as needed'], ['Something else', 1, '', '', '']]],
+      ['Can the patient stand and walk?', [['Yes', 0], ['No', 3, 'orange', 'Injury that prevents walking', 'Stretcher, full examination and X-ray']]]],
+    [['Does the pain spread to the arm, jaw or back?', [['Yes', 6, 'red', 'Possible heart attack (acute coronary syndrome)', 'ECG, troponin blood test, aspirin and oxygen, urgent cardiology review'], ['No', 0]]],
+      ['Is there sweating, nausea or shortness of breath?', [['Yes', 4, 'orange', 'Possible heart problem', 'ECG and continuous monitoring'], ['No', 0]]]],
+    [['Did the vision suddenly drop or go dark?', [['Yes', 7, 'red', 'Possible retinal detachment or sudden vision loss', 'Urgent eye pressure and retina examination, possible surgery'], ['No', 0]]],
+      ['Did something hit or enter the eye?', [['Yes', 4, 'orange', 'Possible eye injury or foreign body', 'Rinse the eye, remove the object, antibiotic drops'], ['No', 0]]]],
+    [['Is the limb bent, deformed or impossible to move?', [['Yes', 6, 'orange', 'Possible fracture', 'X-ray, splint or cast, possible surgery'], ['No', 0]]],
+      ['Is there swelling or bruising?', [['Yes', 3, '', 'Possible sprain or soft tissue injury', 'Rest, ice, compression bandage, X-ray if needed'], ['No', 0]]]],
+    [['Sudden weakness, face drooping or slurred speech?', [['Yes', 8, 'red', 'Possible stroke', 'Urgent brain scan (CT), clot-dissolving treatment if inside the time window'], ['No', 0]]],
+      ['Is this the worst headache the patient has ever had?', [['Yes', 7, 'red', 'Possible bleeding in the brain', 'Urgent CT scan and neurosurgery review'], ['No', 0]]],
+      ['Light sensitivity or nausea with the headache?', [['Yes', 2, '', 'Possible migraine', 'Rest in a dark room, migraine medication'], ['No', 0]]]],
+    [['Does the child have a high fever (above 39)?', [['Yes', 4, 'orange', 'High fever in a child', 'Fever medicine, find the cause, plenty of fluids'], ['No', 0]]],
+      ['Is the child vomiting or refusing to drink?', [['Yes', 4, 'orange', 'Risk of dehydration', 'Oral or IV fluids, anti-sickness medicine'], ['No', 0]]]],
+    [['Is it hard to swallow or breathe?', [['Yes', 7, 'red', 'Possible airway swelling or severe throat infection', 'Urgent airway check, steroids and antibiotics'], ['No', 0]]],
+      ['Is there bleeding from the nose or ear?', [['Yes', 4, 'orange', 'ENT bleeding', 'Pinch and pack the nose, examine the ear, find the cause'], ['No', 0]]],
+      ['Fever with a sore throat?', [['Yes', 2, '', 'Likely throat infection (tonsillitis)', 'Throat swab, antibiotics if bacterial, fluids and rest'], ['No', 0]]]],
+    [['Is the face or jaw swollen?', [['Yes', 6, 'orange', 'Possible dental abscess', 'Drain the abscess, antibiotics, then root canal or extraction'], ['No', 0]]],
+      ['Is the tooth pain severe when eating or at night?', [['Yes', 3, '', 'Likely tooth decay or nerve inflammation', 'X-ray, then filling or root canal'], ['No', 0]]]]
+  ];
+  var DEFDX = [['General emergency assessment', 'Examination and basic tests'], ['Heart or blood pressure check', 'ECG, blood pressure check, rest'], ['Eye irritation or infection', 'Eye examination, cleaning, antibiotic or lubricating drops'], ['Joint or muscle pain', 'Examination, pain relief, physiotherapy'], ['Headache or dizziness', 'Neurological examination, blood pressure check, pain relief'], ['Common childhood illness', 'Pediatric examination, fluids, rest'], ['Ear, nose or throat problem', 'ENT examination, medication'], ['Dental check-up', 'Cleaning and examination']];
+  var COMMON = [
+    ['How strong is the pain?', [['No pain', 0], ['Mild', 1], ['Moderate', 3], ['Severe', 5], ['Unbearable', 7, 'orange']]],
+    ['When did it start?', [['In the last hour', 3], ['Today', 2], ['A few days ago', 1], ['More than a week ago', 0]]],
+    ['Is it getting worse quickly?', [['Yes', 3], ['No', 0]]],
+    ['Is there any bleeding?', [['No bleeding', 0], ['Mild', 2, 'orange'], ['Heavy', 6, 'red']]],
+    ['Is the patient breathing normally?', [['Yes', 0], ['No, struggling to breathe', 10, 'crit', 'Breathing emergency', 'Oxygen, airway support, immediate resuscitation team']]],
+    ['Is the patient awake and answering?', [['Yes', 0], ['No', 10, 'crit', 'Reduced consciousness', 'Immediate resuscitation team, check airway and blood sugar']]]
+  ];
+  function buildQs(dept) { return SPEC[dept].concat(COMMON); }
+  function evaluate(dept, qs, ans) {
+    var score = 0, cap = 5, bestDx = null, bestPts = -1, notes = [], qa = [];
+    ans.forEach(function (k, i) {
+      var o = qs[i][1][k], pts = o[1] || 0, fl = o[2] || '';
+      score += pts;
+      if (fl === 'crit') cap = Math.min(cap, 1); else if (fl === 'red') cap = Math.min(cap, 2); else if (fl === 'orange') cap = Math.min(cap, 3);
+      if (o[3] && pts > bestPts) { bestPts = pts; bestDx = [o[3], o[4]]; }
+      if (pts >= 3 || fl) notes.push({ p: pts, t: qs[i][0] + ' ' + o[0] });
+      qa.push({ q: qs[i][0], a: o[0] });
+    });
+    var byScore = score >= 15 ? 2 : score >= 9 ? 3 : score >= 4 ? 4 : 5;
+    notes.sort(function (a, b) { return b.p - a.p; });
+    return { level: Math.min(byScore, cap), score: score, why: notes.length ? notes.slice(0, 2).map(function (n) { return n.t; }).join(' · ') : 'No warning signs in the answers',
+      dx: (bestDx || DEFDX[dept])[0], tx: (bestDx || DEFDX[dept])[1], qa: qa };
+  }
+  function addLog(t) { S.log.unshift('<b>' + esc(S.clock) + ' min</b> ' + t); if (S.log.length > 40) S.log.pop(); }
+  function register(p) {
+    p.id = S.rec.length; p.arrival = S.clock; p.status = 1;
+    p.seat = ++S.seat[p.dept];
+    S.rec.push(p); push(S.q[p.dept], p.id); S.flash = p.dept;
+    addLog('<b>' + esc(p.name) + '</b> triaged Level ' + p.level + ' (' + LN[p.level] + '), ' + esc(D[p.dept].n) + ' seat ' + p.seat);
+    return p;
+  }
+
+  /* ---- reception: the system chooses the department ---- */
+  var EM = /(^|[^a-z])(accident|unconscious|faint|burn|poison|overdose|bleed)|حادث|إغماء|اغماء|حرق|تسمم|نزيف/i;
+  var KW = [
+    [1, /(^|[^a-z])(chest|heart|palpitation|blood pressure)|صدر|قلب|خفقان|ضغط/i],
+    [2, /(^|[^a-z])(eye|vision|sight|blurr)|عين|نظر|رؤية/i],
+    [7, /(^|[^a-z])(tooth|teeth|dental|gum|jaw)|سن |أسنان|اسنان|ضرس|لثة|فك/i],
+    [4, /(^|[^a-z])(head|stroke|seizure|dizz|numb|migraine|paraly)|صداع|دوخة|دوار|تنميل|تشنج|جلطة|شلل/i],
+    [6, /(^|[^a-z])(ear|nose|throat|sinus|tonsil|hearing|nasal)|أذن|اذن|أنف|انف|حلق|لوز|جيوب/i],
+    [3, /(^|[^a-z])(bone|fractur|broken|joint|knee|back|ankle|sprain|shoulder|neck|leg|arm|wrist)|عظم|كسر|ركبة|ظهر|مفصل|كاحل|التواء|كتف|رقبة|رجل|ايد|يد/i]
+  ];
+  function route(age, text) {
+    if (age < 14) return [5, 'Patient is under 14 years old'];
+    if (EM.test(text)) return [0, 'Emergency symptom in the complaint'];
+    for (var i = 0; i < KW.length; i++) if (KW[i][1].test(text + ' ')) return [KW[i][0], 'Complaint matches ' + D[KW[i][0]].n];
+    return [0, 'No specialty matched, so Emergency Medicine does the first assessment'];
+  }
+  var CHIPS = ['Chest pain', 'Eye pain', 'Broken bone', 'Back pain', 'Headache', 'Sore throat', 'Ear pain', 'Toothache', 'High fever', 'Deep cut with bleeding'];
+
+  /* ---- wizard ---- */
+  var step = 1, draft = { dept: -1, conscious: true, breathing: false, bleeding: 0 }, lastId = 0, wizErr = '';
+  function renderSteps() {
+    var names = ['Reception', 'Department', 'Interview', 'Waiting area', 'Specialist'];
+    $('steps').innerHTML = names.map(function (n, i) {
+      var k = i + 1, c = k === step ? 'on' : (k < step ? 'done' : '');
+      return '<div class="stp ' + c + '"><i>' + k + '</i>' + n + '</div>';
+    }).join('');
+  }
+  function seg(name, opts, val) {
+    return '<div class="seg" data-seg="' + name + '">' + opts.map(function (o) {
+      return '<button type="button" aria-pressed="' + (String(o[0]) === String(val)) + '" data-v="' + o[0] + '">' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function renderWiz() {
+    renderSteps();
+    var h = '';
+    if (step === 1) {
+      h += '<p class="hint">Welcome to the hospital. Enter the patient details. The system will find the right department.</p>' +
+        '<label for="fn">Patient name<input type="text" id="fn" value="' + esc(draft.name || '') + '" autocomplete="off"></label>' +
+        '<div class="two"><label for="fa">Age<input type="number" id="fa" min="0" max="120" value="' + esc(draft.age == null ? '' : draft.age) + '"></label></div>' +
+        '<label for="fc">What is the problem?<input type="text" id="fc" value="' + esc(draft.complaint || '') + '" autocomplete="off" placeholder="Example: pain in my right eye"></label>' +
+        '<div class="row">' + CHIPS.map(function (c) { return '<button type="button" class="btn ghost sm" data-chip="' + esc(c) + '">' + c + '</button>'; }).join('') + '</div>' +
+        '<div class="err" id="werr">' + wizErr + '</div><button class="btn" id="next">Find department</button>';
+    } else if (step === 2) {
+      var dd = D[draft.dept];
+      h += '<div class="result"><span class="hint">The system sends the patient to</span><div class="big" style="color:var(--lime)">Go to ' + dd.ar + '</div>' +
+        '<div class="why"><b>Doctor:</b> ' + dd.dr + '</div><div class="why"><b>Location:</b> ' + dd.rr + '</div>' +
+        '<div class="why">Reason: ' + esc(draft.routeWhy) + '</div></div>' +
+        '<p class="hint" dir="auto"><b>' + esc(draft.name) + '</b>, age ' + esc(draft.age) + ': ' + esc(draft.complaint) + '</p>' +
+        '<div class="row"><button class="btn ghost" id="back">Back</button><button class="btn" id="next">Start the interview with ' + dd.dr + '</button></div>';
+    } else if (step === 3) {
+      var qs = draft.qs, k = draft.ans.length, th = '';
+      for (var i = 0; i < k; i++) th += '<div class="bub doc" dir="auto">' + esc(qs[i][0]) + '</div><div class="bub pt" dir="auto">' + esc(qs[i][1][draft.ans[i]][0]) + '</div>';
+      h += '<div class="docline"><span class="av">' + iconSvg(0, 26) + '</span><div><b>' + D[draft.dept].dr + '</b><div class="hint" dir="auto">' + D[draft.dept].ar + ' · Question ' + (k + 1) + ' of ' + qs.length + '</div></div></div>' +
+        '<div class="prog"><i style="width:' + Math.round(k / qs.length * 100) + '%"></i></div>' +
+        '<div class="chat" id="chat">' + th + '<div class="bub doc now" dir="auto">' + esc(qs[k][0]) + '</div></div>' +
+        '<div class="opts">' + qs[k][1].map(function (o, j) { return '<button type="button" class="btn ghost opt" dir="auto" data-ans="' + j + '">' + o[0] + '</button>'; }).join('') + '</div>' +
+        '<div class="row"><button class="btn ghost sm" id="back">Back</button><span class="hint">Answer for the patient. The doctor decides the level.</span></div>';
+    } else {
+      var p = S.rec[lastId];
+      h += '<div class="result c' + p.level + '"><span class="hint">Decision of the department doctor</span><div class="big">Level ' + p.level + ': ' + LN[p.level] + '</div><div class="why" dir="auto">Reason: ' + esc(p.why) + '</div></div>' +
+        '<div class="plan" dir="auto"><b>Initial diagnosis:</b> ' + esc(p.dx) + '<br><b>Treatment plan:</b> ' + esc(p.tx) + '<div class="hint">Initial. The specialist confirms it.</div></div><p class="hint">Department: ' + esc(p.routeWhy) + '</p><p><b>' + esc(p.name) + '</b> (#' + p.id + ') now waits in <b>' + D[p.dept].n + '</b>, seat <b>' + p.seat + '</b>.</p>' +
+        '<p class="hint">' + D[p.dept].d + ' will call patients by priority.</p><button class="btn" id="again">Register another patient</button>';
+    }
+    $('wiz').innerHTML = h;
+  }
+  $('wiz').addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.chip !== undefined) { $('fc').value = t.dataset.chip; return; }
+    if (t.dataset.ans !== undefined) { answer(+t.dataset.ans); return; }
+    if (t.id === 'back' && step === 3 && draft.ans.length) { draft.ans.pop(); renderWiz(); return; }
+    var sg = t.parentElement && t.parentElement.dataset.seg;
+    if (sg) {
+      var v = t.dataset.v; draft[sg] = sg === 'bleeding' ? +v : v === 'true';
+      Array.prototype.forEach.call(t.parentElement.children, function (b) { b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
+      return;
+    }
+    if (t.id === 'back') { saveStep(); step--; wizErr = ''; renderWiz(); }
+    if (t.id === 'again') { draft = { dept: -1, conscious: true, breathing: false, bleeding: 0 }; step = 1; wizErr = ''; renderWiz(); }
+    if (t.id === 'next') next();
+  });
+  function saveStep() {
+    if (step === 1) { draft.name = $('fn').value.trim(); draft.age = $('fa').value; draft.complaint = $('fc').value.trim(); }
+  }
+  function answer(k) {
+    draft.ans.push(k);
+    if (draft.ans.length < draft.qs.length) { renderWiz(); return; }
+    var r = evaluate(draft.dept, draft.qs, draft.ans);
+    var p = register({ name: draft.name, age: parseInt(draft.age, 10), complaint: draft.complaint, routeWhy: draft.routeWhy, dept: draft.dept, level: r.level, why: r.why, dx: r.dx, tx: r.tx, qa: r.qa });
+    lastId = p.id; step = 4; renderAll(); renderWiz();
+  }
+  function next() {
+    wizErr = '';
+    if (step === 1) {
+      saveStep();
+      var a = parseInt(draft.age, 10);
+      if (!draft.name) wizErr = 'Enter the patient name.';
+      else if (isNaN(a) || a < 0 || a > 120) wizErr = 'Age must be from 0 to 120.';
+      else if (!draft.complaint) wizErr = 'Describe the problem.';
+      else { var r = route(a, draft.complaint); draft.dept = r[0]; draft.routeWhy = r[1]; step = 2; }
+    } else if (step === 2) { step = 3; draft.qs = buildQs(draft.dept); draft.ans = [];
+    }
+    if (step === 2) S.flash = draft.dept;
+    renderWiz();
+    if (step === 2) renderAll();
+  }
+
+  /* ---- departments ---- */
+  function renderDepts() {
+    $('depts').innerHTML = D.map(function (d, i) {
+      var cur = S.cur[i], list = sorted(S.q[i]), wait = 0;
+      var now = cur ? '<div class="now c' + S.rec[cur].level + '">With the doctor: <b>' + esc(S.rec[cur].name) + '</b> (Level ' + S.rec[cur].level + ')<div class="hint">' + esc(S.rec[cur].dx) + '. Treatment: ' + esc(S.rec[cur].tx) + '</div></div>' : '';
+      var q = list.length ? list.map(function (id, k) {
+        var p = S.rec[id], w = wait; wait += TT[p.level];
+        return '<div class="p c' + p.level + '"><span class="n">' + (k + 1) + '</span><div><div class="nm">' + esc(p.name) + '</div><div class="meta">' + esc(p.complaint) + ' · seat ' + p.seat + ' · wait ~' + w + ' min</div></div><span class="lv">L' + p.level + ' ' + LN[p.level] + '</span></div>';
+      }).join('') : '<div class="empty">Waiting area is empty.</div>';
+      var heap = S.q[i].length ? 'heap: [ ' + S.q[i].map(function (id) { return S.rec[id].name.split(' ')[0] + ':L' + S.rec[id].level; }).join(', ') + ' ]' : '';
+      return '<article class="dept" id="dept-' + i + '"><div class="ban" style="--h:' + HUE[i] + '">' + iconSvg(i, 52) + '<div><h3>' + d.n + '</h3><div class="doc">' + d.d + ' · ' + d.r + '</div></div></div>' +
+        '<div><span class="badge ' + (cur ? 'busy' : 'free') + '">' + (cur ? 'Doctor busy' : 'Doctor free') + '</span> <span class="hint">' + list.length + ' waiting</span></div>' +
+        now + '<div class="q">' + q + '</div>' + (heap ? '<div class="heapline">' + esc(heap) + '</div>' : '') +
+        '<div class="acts"><button class="btn sm" data-call="' + i + '"' + (cur || !list.length ? ' disabled' : '') + '>Call next patient</button>' +
+        '<button class="btn ghost sm" data-fin="' + i + '"' + (cur ? '' : ' disabled') + '>Finish consultation</button></div></article>';
+    }).join('');
+  }
+  $('depts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.call !== undefined) {
+      var d = +b.dataset.call; if (S.cur[d] || !S.q[d].length) return;
+      var id = popTop(S.q[d]); S.cur[d] = id; S.rec[id].status = 2;
+      addLog(D[d].d + ' calls <b>' + esc(S.rec[id].name) + '</b> (Level ' + S.rec[id].level + '), waited ' + (S.clock - S.rec[id].arrival) + ' min');
+    }
+    if (b.dataset.fin !== undefined) {
+      var f = +b.dataset.fin, pid = S.cur[f]; if (!pid) return;
+      S.clock += TT[S.rec[pid].level]; S.rec[pid].status = 3; S.cur[f] = 0;
+      addLog('<b>' + esc(S.rec[pid].name) + '</b> treated and discharged');
+    }
+    renderAll();
+  });
+
+  function renderStats() {
+    var waiting = 0, done = 0, busy = 0;
+    S.q.forEach(function (h) { waiting += h.length; });
+    S.cur.forEach(function (c) { if (c) busy++; });
+    S.rec.forEach(function (p) { if (p && p.status === 3) done++; });
+    var items = [[S.rec.length - 1, 'Registered'], [waiting, 'Waiting'], [busy + '/' + D.length, 'Doctors busy'], [done, 'Treated'], [S.clock + ' min', 'Hospital clock']];
+    $('stats').innerHTML = items.map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+  }
+  function renderLog() { $('log').innerHTML = S.log.length ? S.log.map(function (l) { return '<div>' + l + '</div>'; }).join('') : '<div>Nothing yet. Register the first patient.</div>'; }
+  function renderAll() { renderStats(); renderMap(); renderDepts(); renderLog(); if ($('find').value.trim()) track(); }
+
+  /* ---- track ---- */
+  function track() {
+    var k = $('find').value.trim().toLowerCase(), out = '';
+    if (!k) { $('found').innerHTML = 'Type a name or a number to see where the patient is in the hospital.'; return; }
+    S.rec.forEach(function (p) {
+      if (!p) return;
+      if (String(p.id) === k || p.name.toLowerCase().indexOf(k) >= 0) {
+        var st = ['', 'Waiting', 'With the doctor', 'Discharged'][p.status];
+        var path = ['Reception', D[p.dept].n, 'Registered', 'Triage'].map(function (x) { return '<span class="jn past">' + esc(x) + '</span>'; }).join('') +
+          ['Waiting', 'With the doctor', 'Discharged'].map(function (x) { return '<span class="jn' + (x === st ? ' on' : '') + '">' + x + '</span>'; }).join('');
+        out += '<div class="result c' + p.level + '"><b>#' + p.id + ' ' + esc(p.name) + ', age ' + p.age + '</b><div class="journey">' + path + '</div>' +
+          '<div class="why" dir="auto">Level ' + p.level + ' (' + LN[p.level] + ') · ' + esc(p.why) + ' · seat ' + p.seat + ' · ' + D[p.dept].d + '</div>' +
+          '<div class="why"><b>Diagnosis:</b> ' + esc(p.dx) + ' · <b>Treatment:</b> ' + esc(p.tx) + '</div><div class="why" >Interview: ' + p.qa.map(function (x) { return esc(x.q.replace(/\?$/, '')) + ' = ' + esc(x.a); }).join(' · ') + '</div></div>';
+      }
+    });
+    $('found').innerHTML = out || 'No patient found.';
+  }
+  $('findBtn').onclick = track;
+  $('find').addEventListener('keydown', function (e) { if (e.key === 'Enter') track(); });
+
+  /* ---- reset ---- */
+  $('reset').onclick = function () { S = fresh(); step = 1; draft = { dept: -1, conscious: true, breathing: false, bleeding: 0 }; $('find').value = ''; renderWiz(); renderAll(); track(); };
+
+  renderWiz(); renderAll();
+})();
+</script>
+
+</body></html>
